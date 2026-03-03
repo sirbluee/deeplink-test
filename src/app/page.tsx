@@ -1,3 +1,6 @@
+"use client";
+
+import { useState, useMemo } from "react";
 import { parseDeeplink, WING_DEEPLINK } from "@/lib/deeplink-utils";
 import { ParameterCard } from "@/components/ParameterCard";
 import { LaunchSection } from "@/components/LaunchSection";
@@ -6,7 +9,10 @@ import { Toaster } from "@/components/ui/toaster";
 import { Navigation } from "lucide-react";
 
 export default function Home() {
-  const { params } = parseDeeplink(WING_DEEPLINK);
+  const [uri, setUri] = useState(WING_DEEPLINK);
+  
+  // Re-parse the deeplink whenever the URI changes
+  const { params } = useMemo(() => parseDeeplink(uri), [uri]);
 
   return (
     <main className="min-h-screen pb-20 pt-10 px-4 md:px-0">
@@ -26,7 +32,7 @@ export default function Home() {
 
         {/* Content Sections */}
         <section className="animate-in fade-in slide-in-from-bottom-6 duration-700 delay-200">
-          <LaunchSection uri={WING_DEEPLINK} />
+          <LaunchSection uri={uri} onUriChange={setUri} />
         </section>
 
         <section className="animate-in fade-in slide-in-from-bottom-6 duration-700 delay-300">

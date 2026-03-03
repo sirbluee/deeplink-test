@@ -2,17 +2,28 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, Copy, Check, Terminal } from "lucide-react";
+import { ExternalLink, Copy, Check, Terminal, RotateCcw } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { Textarea } from "@/components/ui/textarea";
+import { WING_DEEPLINK } from "@/lib/deeplink-utils";
 
 interface LaunchSectionProps {
   uri: string;
+  onUriChange: (newUri: string) => void;
 }
 
-export function LaunchSection({ uri }: LaunchSectionProps) {
+export function LaunchSection({ uri, onUriChange }: LaunchSectionProps) {
   const [copied, setCopied] = useState(false);
 
   const handleLaunch = () => {
+    if (!uri) {
+      toast({
+        variant: "destructive",
+        title: "Empty URI",
+        description: "Please provide a valid deep link URI.",
+      });
+      return;
+    }
     window.location.href = uri;
     toast({
       title: "Redirecting...",
@@ -30,6 +41,14 @@ export function LaunchSection({ uri }: LaunchSectionProps) {
     });
   };
 
+  const handleReset = () => {
+    onUriChange(WING_DEEPLINK);
+    toast({
+      title: "Reset Successful",
+      description: "The default deep link has been restored.",
+    });
+  };
+
   return (
     <div className="space-y-6 w-full max-w-2xl mx-auto">
       <div className="relative group">
@@ -40,18 +59,33 @@ export function LaunchSection({ uri }: LaunchSectionProps) {
               <Terminal className="w-4 h-4" />
               <span>Deep Link URI</span>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleCopy}
-              className="h-8 px-2 text-muted-foreground hover:text-primary transition-colors"
-            >
-              {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
-            </Button>
+            <div className="flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleReset}
+                title="Reset to default"
+                className="h-8 px-2 text-muted-foreground hover:text-primary transition-colors"
+              >
+                <RotateCcw className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleCopy}
+                title="Copy to clipboard"
+                className="h-8 px-2 text-muted-foreground hover:text-primary transition-colors"
+              >
+                {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+              </Button>
+            </div>
           </div>
-          <div className="font-mono text-xs break-all bg-muted p-3 rounded-md text-muted-foreground select-all">
-            {uri}
-          </div>
+          <Textarea
+            value={uri}
+            onChange={(e) => onUriChange(e.target.value)}
+            className="font-mono text-xs break-all bg-muted p-3 rounded-md text-muted-foreground resize-none min-h-[100px] border-none focus-visible:ring-1 focus-visible:ring-primary/20"
+            placeholder="Enter wingbankstage:// deep link..."
+          />
         </div>
       </div>
 
