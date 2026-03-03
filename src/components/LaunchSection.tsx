@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, Copy, Check, Terminal, RotateCcw } from "lucide-react";
+import { ExternalLink, Copy, Check, Terminal, Trash2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Textarea } from "@/components/ui/textarea";
-import { WING_DEEPLINK } from "@/lib/deeplink-utils";
 
 interface LaunchSectionProps {
   uri: string;
@@ -16,7 +15,7 @@ export function LaunchSection({ uri, onUriChange }: LaunchSectionProps) {
   const [copied, setCopied] = useState(false);
 
   const handleLaunch = () => {
-    if (!uri) {
+    if (!uri || uri.trim() === "") {
       toast({
         variant: "destructive",
         title: "Empty URI",
@@ -32,6 +31,7 @@ export function LaunchSection({ uri, onUriChange }: LaunchSectionProps) {
   };
 
   const handleCopy = () => {
+    if (!uri || uri.trim() === "") return;
     navigator.clipboard.writeText(uri);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -41,11 +41,11 @@ export function LaunchSection({ uri, onUriChange }: LaunchSectionProps) {
     });
   };
 
-  const handleReset = () => {
-    onUriChange(WING_DEEPLINK);
+  const handleClear = () => {
+    onUriChange("");
     toast({
-      title: "Reset Successful",
-      description: "The default deep link has been restored.",
+      title: "Cleared",
+      description: "The input field has been cleared.",
     });
   };
 
@@ -63,16 +63,18 @@ export function LaunchSection({ uri, onUriChange }: LaunchSectionProps) {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={handleReset}
-                title="Reset to default"
-                className="h-8 px-2 text-muted-foreground hover:text-primary transition-colors"
+                onClick={handleClear}
+                disabled={uri.trim() === ""}
+                title="Clear input"
+                className="h-8 px-2 text-muted-foreground hover:text-destructive transition-colors"
               >
-                <RotateCcw className="w-4 h-4" />
+                <Trash2 className="w-4 h-4" />
               </Button>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={handleCopy}
+                disabled={uri.trim() === ""}
                 title="Copy to clipboard"
                 className="h-8 px-2 text-muted-foreground hover:text-primary transition-colors"
               >
@@ -83,8 +85,8 @@ export function LaunchSection({ uri, onUriChange }: LaunchSectionProps) {
           <Textarea
             value={uri}
             onChange={(e) => onUriChange(e.target.value)}
-            className="font-mono text-xs break-all bg-muted p-3 rounded-md text-muted-foreground resize-none min-h-[100px] border-none focus-visible:ring-1 focus-visible:ring-primary/20"
-            placeholder="Enter wingbankstage:// deep link..."
+            className="font-mono text-xs break-all bg-muted p-3 rounded-md text-muted-foreground resize-none min-h-[120px] border-none focus-visible:ring-1 focus-visible:ring-primary/20"
+            placeholder="Paste your wingbankstage:// deep link here..."
           />
         </div>
       </div>
@@ -92,6 +94,7 @@ export function LaunchSection({ uri, onUriChange }: LaunchSectionProps) {
       <Button
         size="lg"
         onClick={handleLaunch}
+        disabled={uri.trim() === ""}
         className="w-full h-14 text-lg font-bold bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-all hover:scale-[1.01] active:scale-[0.98] group"
       >
         Launch Payment App

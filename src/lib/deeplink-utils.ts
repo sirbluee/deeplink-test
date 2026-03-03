@@ -1,5 +1,3 @@
-export const WING_DEEPLINK = "wingbankstage://payment?serviceType=BILLPAYON&orderId=ORDER006229150&merchant_name=Custom Merchant&merchant_id=263113&amount=1.00&currency=USD&ref_id=order_ref_1772507162&redirect_url=https://www.google.com/";
-
 export interface DeeplinkParams {
   [key: string]: string;
 }
@@ -7,7 +5,7 @@ export interface DeeplinkParams {
 export function parseDeeplink(uri: string): { protocol: string; host: string; params: DeeplinkParams } {
   const result = { protocol: "", host: "", params: {} as DeeplinkParams };
   
-  if (!uri || typeof uri !== 'string') return result;
+  if (!uri || typeof uri !== 'string' || uri.trim() === "") return result;
 
   try {
     // Normalize the custom protocol for the built-in URL parser

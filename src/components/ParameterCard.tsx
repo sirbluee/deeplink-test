@@ -4,16 +4,41 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DeeplinkParams } from "@/lib/deeplink-utils";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Info } from "lucide-react";
+import { Info, Search } from "lucide-react";
 
 interface ParameterCardProps {
   params: DeeplinkParams;
+  isUriEmpty: boolean;
 }
 
-export function ParameterCard({ params }: ParameterCardProps) {
+export function ParameterCard({ params, isUriEmpty }: ParameterCardProps) {
   const paramEntries = Object.entries(params);
 
-  if (paramEntries.length === 0) return null;
+  if (isUriEmpty) {
+    return (
+      <Card className="w-full shadow-md border-border border-dashed bg-muted/20">
+        <CardContent className="flex flex-col items-center justify-center py-10 text-center space-y-3">
+          <Search className="w-10 h-10 text-muted-foreground/30" />
+          <div className="space-y-1">
+            <p className="text-sm font-medium text-muted-foreground">No Deep Link Provided</p>
+            <p className="text-xs text-muted-foreground/60 max-w-[240px]">
+              Input a valid Wing Bank deep link above to inspect its transaction parameters.
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (paramEntries.length === 0) {
+    return (
+      <Card className="w-full shadow-md border-border">
+        <CardContent className="py-8 text-center">
+          <p className="text-sm text-muted-foreground">No parameters found in the provided link.</p>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card className="w-full shadow-md border-border overflow-hidden">

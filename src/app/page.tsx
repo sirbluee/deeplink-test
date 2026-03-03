@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { parseDeeplink, WING_DEEPLINK } from "@/lib/deeplink-utils";
+import { parseDeeplink } from "@/lib/deeplink-utils";
 import { ParameterCard } from "@/components/ParameterCard";
 import { LaunchSection } from "@/components/LaunchSection";
 import { RedirectMonitor } from "@/components/RedirectMonitor";
@@ -9,7 +9,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Navigation } from "lucide-react";
 
 export default function Home() {
-  const [uri, setUri] = useState(WING_DEEPLINK);
+  const [uri, setUri] = useState("");
   
   // Re-parse the deeplink whenever the URI changes
   const { params } = useMemo(() => parseDeeplink(uri), [uri]);
@@ -36,12 +36,14 @@ export default function Home() {
         </section>
 
         <section className="animate-in fade-in slide-in-from-bottom-6 duration-700 delay-300">
-          <ParameterCard params={params} />
+          <ParameterCard params={params} isUriEmpty={uri.trim() === ""} />
         </section>
 
-        <section className="animate-in fade-in slide-in-from-bottom-6 duration-700 delay-400">
-          <RedirectMonitor redirectUrl={params.redirect_url || "https://www.google.com/"} />
-        </section>
+        {uri.trim() !== "" && (
+          <section className="animate-in fade-in slide-in-from-bottom-6 duration-700 delay-400">
+            <RedirectMonitor redirectUrl={params.redirect_url} />
+          </section>
+        )}
 
         {/* Footer */}
         <footer className="pt-10 text-center text-xs text-muted-foreground opacity-60">
